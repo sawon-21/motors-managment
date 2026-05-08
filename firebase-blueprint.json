@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User authentication and role data",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "customer"] },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "customerId": { "type": "string", "description": "Linked customer ID for customer role" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "CustomerProfile": {
+      "title": "Customer Profile",
+      "description": "Detailed customer information",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Associated Auth UID, if any" },
+        "fullName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "nid": { "type": "string" },
+        "address": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "guarantorName": { "type": "string" },
+        "guarantorMobile": { "type": "string" },
+        "guarantorAddress": { "type": "string" },
+        "customerId": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["fullName", "mobile", "customerId", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Motorcycle sale record",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "registrationNumber": { "type": "string" },
+        "engineNumber": { "type": "string" },
+        "chassisNumber": { "type": "string" },
+        "buyingDate": { "type": "number" },
+        "sellingDate": { "type": "number" },
+        "totalSellingPrice": { "type": "number" },
+        "downPayment": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "numberOfInstallments": { "type": "number" },
+        "monthlyInstallmentAmount": { "type": "number" },
+        "installmentStartDate": { "type": "number" },
+        "monthlyDueDay": { "type": "number" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Completed", "Defaulted"] },
+        "createdAt": { "type": "number" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["customerId", "brand", "model", "totalSellingPrice", "downPayment", "remainingBalance", "numberOfInstallments", "monthlyInstallmentAmount", "status", "createdAt"]
+    },
+    "Installment": {
+      "title": "Installment",
+      "description": "Schedule for a single installment",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "installmentNumber": { "type": "number" },
+        "dueDate": { "type": "number" },
+        "amount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Paid", "Partial Paid", "Overdue"] },
+        "paymentDate": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["saleId", "customerId", "installmentNumber", "dueDate", "amount", "paidAmount", "dueAmount", "status", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment record against an installment",
+      "type": "object",
+      "properties": {
+        "installmentId": { "type": "string" },
+        "saleId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentDate": { "type": "number" },
+        "method": { "type": "string", "enum": ["Cash", "bKash", "Nagad", "Bank"] },
+        "transactionId": { "type": "string" },
+        "receiptNumber": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["installmentId", "saleId", "customerId", "amount", "paymentDate", "method", "receiptNumber", "createdAt", "createdBy"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System notification",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "message": { "type": "string" },
+        "saleId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["Unread", "Seen"] },
+        "createdAt": { "type": "number" },
+        "dueDate": { "type": "number" }
+      },
+      "required": ["type", "message", "status", "createdAt"]
+    },
+    "BusinessSetting": {
+      "title": "Business Setting",
+      "description": "Global settings",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "businessAddress": { "type": "string" },
+        "mobile": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "defaultReminderDays": { "type": "number" },
+        "currencyFormat": { "type": "string" },
+        "updatedAt": { "type": "number" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["businessName", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User roles and basic auth data."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Customer demographic details."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Sales records containing motorcycle and pricing details."
+    },
+    "/installments/{installmentId}": {
+      "schema": { "$ref": "#/entities/Installment" },
+      "description": "Individual installments for the sales."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payments made towards specific installments."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Notifications usually read by the admin regarding due installments."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSetting" },
+      "description": "Global settings for the application."
+    }
+  }
+}

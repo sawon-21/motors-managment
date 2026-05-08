@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} { 
+      allow read, write: if false; 
+    }
+
+    // --- PRIMITIVES & HELPERS ---
+    function isSignedIn() { 
+      // Verify email if not anonymous
+      return request.auth != null && (request.auth.token.email_verified == true || request.auth.token.isAnonymous == true || request.auth.provider == 'google.com'); 
+    }
+    function isValidId(id) { 
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Bootstrap admin checks
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'binancebuyandsell07@gmail.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    // --- RULES ---
+    
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow get: if isSignedIn() && (isAdmin() || (existing().userId == request.auth.uid));
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /sales/{saleId} {
+      allow get: if isSignedIn() && (isAdmin() || existing().customerUserId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.customerUserId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /installments/{installmentId} {
+      allow get: if isSignedIn() && (isAdmin() || existing().customerUserId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.customerUserId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isSignedIn() && (isAdmin() || existing().customerUserId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.customerUserId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /inventory/{bikeId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
